@@ -21,7 +21,7 @@ Fichiers communs à **cash-ctrl** et **shelf-ctrl** (`~/WebstormProjects/cash-ct
 - **Renovate dans ce dépôt** (`renovate.json`, le lundi) : actions des workflows (mineures, patchs, digests) regroupées et automergées une fois `check.yml` vert, en `chore(deps)` donc avec un tag de patch ; devDependencies de `server/` et lockfile automergés en `build(deps)`, sans tag (les projets ne les installent pas) ; le reste relu (Dockerfile, majeures). La PR Renovate de montée de ctrl-shared dans chaque projet exécute le nouveau `app.yml` avant sa propre fusion.
 - **Le preset `default.json` s'applique sans relecture** aux deux projets dès le push sur `main` : le valider avant (`npx --package renovate -- renovate-config-validator default.json`).
 - **Noms des jobs du workflow** : les checks des projets s'appellent `app / <nom du job>` et les rulesets exigent `app / 🧪 CI & Tests` (plus `SonarCloud Code Analysis` sur `main`). Renommer ce job impose de mettre à jour les rulesets des deux projets et les valeurs par défaut de `~/.config/gh/harden.sh`.
-- **Actions épinglées par SHA** (`@<sha> # vX`), obligatoire dans les dépôts : toute action ajoutée au workflow l'est aussi.
+- **Actions épinglées par SHA** (`@<sha> # vX`), obligatoire dans les dépôts : toute action ajoutée au workflow l'est aussi. Exception : `SonarSource/sonarqube-scan-action` garde la version complète (`# vX.Y.Z`), car ses `vX` sont des branches et non des tags, que Renovate ne sait pas suivre.
 - `prepare-runtime-deps` s'exécute depuis la racine du projet (`process.cwd()`), cible figée linux/x64/musl (aucun argument : Sonar S8707). Un module natif avec prebuilds par plateforme ajouté dans un projet demande ici son filtrage.
 
 ## Conventions
