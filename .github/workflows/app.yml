@@ -269,6 +269,25 @@ jobs:
         with:
           fetch-depth: 0 # Important pour récupérer tous les tags
 
+      # Avant les tags : une release dont le tag disparaît repasse en brouillon au lieu d'être supprimée
+      - name: Delete inferior dev releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_VERSION: ${{ needs.release.outputs.new_release_version }}
+        run: |
+          # Liste complète avant de supprimer : sinon la pagination se décale et en saute
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name | test("^v[0-9.]+-dev[.][0-9]+$")) | [.id, .tag_name] | @tsv')
+
+          while IFS=$'\t' read -r id tag; do
+            [ -n "$id" ] || continue
+            base=$(echo "$tag" | sed 's/^v//' | cut -d'-' -f1)
+            if [ "$(printf '%s\n%s' "$base" "${CURRENT_VERSION#v}" | sort -V | head -n1)" = "$base" ]; then
+              echo "Suppression de la release $tag"
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id" || echo "Could not delete release $tag"
+            fi
+          done <<< "$releases"
+
       - name: Delete inferior dev tags
         run: |
           # On s'assure d'avoir la version sans le 'v' pour la comparaison
